@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>求职投递助手</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6fa; color: #222; padding-bottom: 40px; }
+  .header { background: linear-gradient(135deg, #00b96b, #009955); color: #fff; padding: 20px 16px 16px; }
+  .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .header .sub { margin-top: 6px; font-size: 12px; opacity: .85; word-break: break-all; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+  .tabs button { flex: 1; padding: 13px 0; border: none; background: none; font-size: 15px; color: #666; border-bottom: 3px solid transparent; }
+  .tabs button.on { color: #00b96b; font-weight: 700; border-bottom-color: #00b96b; }
+  .wrap { padding: 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  label { display: block; font-size: 13px; color: #555; margin: 10px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input, textarea { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 10px; font-size: 15px; background: #fafafa; outline: none; }
+  input:focus, textarea:focus { border-color: #00b96b; background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+  .hint { font-size: 11px; color: #999; margin-top: 5px; }
+  .btn { width: 100%; border: none; border-radius: 10px; padding: 13px; font-size: 16px; font-weight: 700; color: #fff; margin-top: 14px; cursor: pointer; }
+  .btn.green { background: linear-gradient(135deg, #00c853, #00a844); }
+  .btn.blue { background: linear-gradient(135deg, #2196f3, #1976d2); }
+.btn.orange { background: linear-gradient(135deg, #fb8c00, #ef6c00); }
+  .btn:disabled { opacity: .6; }
+  .result { display: none; }
+  .result.show { display: block; }
+  .score-row { display: flex; align-items: center; gap: 10px; }
+  .score { font-size: 30px; font-weight: 800; }
+  .badge { padding: 3px 10px; border-radius: 12px; color: #fff; font-size: 12px; }
+  .riskbox { background: #f5f5f5; border-radius: 8px; padding: 10px; font-size: 12px; color: #666; margin-top: 10px; line-height: 1.7; }
+  .anabox { background: #fff8e1; border-radius: 8px; padding: 10px; color: #795548; font-size: 12px; margin-top: 10px; line-height: 1.8; }
+  .anabox b { display: block; margin-bottom: 2px; }
+  .greet-box { background: #e8f5e9; border-radius: 8px; padding: 12px; color: #2e7d32; font-size: 14px; line-height: 1.7; margin-top: 10px; }
+  .reply-box { background: #e3f2fd; border-radius: 8px; padding: 12px; color: #1565c0; font-size: 14px; line-height: 1.7; margin-top: 10px; }
+  .style-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .style-bar .lbl { font-size: 13px; font-weight: 700; color: #333; }
+  .style-bar .pos { font-size: 11px; color: #999; }
+  .opbar { display: flex; gap: 8px; margin-top: 10px; }
+  .opbar button { flex: 1; border: none; border-radius: 8px; padding: 10px 0; font-size: 13px; cursor: pointer; }
+  .op-prev, .op-next { background: #eee; color: #333; }
+  .op-copy-g { background: #00c853; color: #fff; font-weight: 700; }
+  .op-copy-r { background: #2196f3; color: #fff; font-weight: 700; }
+  .op-close { background: #f5f5f5; color: #999; }
+  .loading { text-align: center; padding: 20px; color: #00b96b; font-size: 14px; }
+  .err { background: #ffebee; color: #c62828; border-radius: 8px; padding: 10px; font-size: 13px; margin-top: 10px; line-height: 1.6; }
+  .type-tag { display: inline-block; background: #e3f2fd; color: #1565c0; border-radius: 10px; padding: 2px 10px; font-size: 12px; margin-bottom: 6px; }
+  .focusline { background: #fff8e1; color: #8d6e00; border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.6; }
+  .footer { text-align: center; color: #bbb; font-size: 11px; margin-top: 20px; line-height: 1.8; }
+  .upload-zone { border: 2px dashed #bbb; border-radius: 10px; padding: 22px 12px; text-align: center; color: #888; font-size: 13px; cursor: pointer; }
+  .upload-zone.over { border-color: #00b96b; color: #00b96b; }
+  .upload-zone .big { font-size: 34px; line-height: 1; margin-bottom: 6px; color: #ccc; }
+  #i-preview { display: none; margin-top: 10px; text-align: center; }
+  #i-preview img { max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid #eee; }
+  .ocr-fold { font-size: 12px; color: #999; margin-top: 8px; }
+  .ocr-fold summary { cursor: pointer; color: #888; }
+  .ocr-text { white-space: pre-wrap; word-break: break-all; font-size: 11px; color: #888; background: #fafafa; border-radius: 6px; padding: 8px; margin-top: 6px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>求职投递助手</h1>
+  <div class="sub" id="netinfo">正在检测服务状态…</div>
+</div>
+
+<div class="tabs">
+  <button id="tab-greet" class="on" onclick="switchTab('greet')">招呼语</button>
+  <button id="tab-reply" onclick="switchTab('reply')">针对性回复</button>
+  <button id="tab-fu" onclick="switchTab('fu')">跟进</button>
+  <button id="tab-img" onclick="switchTab('img')">图片生成</button>
+</div>
+
+<!-- ===== 招呼语 ===== -->
+<div class="wrap" id="pane-greet">
+  <div class="card">
+    <label>公司名称（选填，填了会自动查验公司风险并写入台账）</label>
+    <input id="g-company" type="text" placeholder="如：XX科技有限公司" autocomplete="off">
+    <label>岗位名称（必填）</label>
+    <input id="g-position" type="text" placeholder="如：Java开发工程师" autocomplete="off">
+    <label>岗位描述（选填，粘贴 JD 可生成专属招呼语）</label>
+    <textarea id="g-req" placeholder="粘贴岗位职责、任职要求等正文内容…"></textarea>
+    <button class="btn green" id="g-btn" onclick="doGreet()">生成专属招呼语</button>
+  </div>
+
+  <div class="result card" id="g-result">
+    <div id="g-score"></div>
+    <div class="anabox" id="g-ana"></div>
+    <div class="style-bar"><span class="lbl">专属招呼语</span><span class="pos" id="g-pos"></span></div>
+    <div class="greet-box" id="g-text"></div>
+    <div class="opbar">
+      <button class="op-prev" onclick="greetNav(-1)">上一条</button>
+      <button class="op-next" onclick="greetNav(1)">换一条</button>
+      <button class="op-copy-g" onclick="copyGreet(this)">复制</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 回复 ===== -->
+<div class="wrap" id="pane-reply" style="display:none;">
+  <div class="card">
+    <label>岗位名称（必填）</label>
+    <input id="r-position" type="text" placeholder="如：Java开发工程师" autocomplete="off">
+    <label>对方（面试官/HR）最近一条消息</label>
+    <textarea id="r-msg" placeholder="粘贴对方说的话，如：你能简单介绍下自己吗？"></textarea>
+    <button class="btn blue" id="r-btn" onclick="doReply()">生成针对性回复</button>
+  </div>
+
+  <div class="result card" id="r-result">
+    <div><span class="type-tag" id="r-type"></span></div>
+    <div id="r-focus"></div>
+    <div class="style-bar"><span class="lbl">针对性回复</span><span class="pos" id="r-pos"></span></div>
+    <div class="reply-box" id="r-text"></div>
+    <div class="opbar">
+      <button class="op-prev" onclick="replyNav(-1)">上一条</button>
+      <button class="op-next" onclick="replyNav(1)">换一条</button>
+      <button class="op-copy-r" onclick="copyReply(this)">复制</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 跟进 ===== -->
+<div class="wrap" id="pane-fu" style="display:none;">
+  <div class="card">
+    <label>岗位名称（必填，已投递打招呼但未回复的岗位）</label>
+    <input id="fu-position" type="text" placeholder="如：Java开发工程师" autocomplete="off">
+    <label>公司名称（选填）</label>
+    <input id="fu-company" type="text" placeholder="如：XX科技有限公司" autocomplete="off">
+    <label>岗位描述（选填，粘贴 JD 可生成更贴合的兴趣点）</label>
+    <textarea id="fu-req" placeholder="粘贴岗位职责、任职要求等正文内容…"></textarea>
+    <button class="btn orange" id="fu-btn" onclick="doFollowup()">生成礼貌跟进</button>
+  </div>
+
+  <div class="result card" id="fu-result">
+    <div class="style-bar"><span class="lbl">跟进消息</span><span class="pos" id="fu-pos"></span></div>
+    <div class="reply-box" id="fu-text"></div>
+    <div class="opbar">
+      <button class="op-prev" onclick="followupNav(-1)">上一条</button>
+      <button class="op-next" onclick="followupNav(1)">换一条</button>
+      <button class="op-copy-r" onclick="copyFollowup(this)">复制</button>
+    </div>
+    <div style="font-size:11px;color:#999;margin-top:8px;">建议：对已投递打招呼但超过 2~3 天未回复的岗位跟进一次，轻量礼貌、不强求。</div>
+  </div>
+</div>
+
+<div class="footer" id="foot">服务地址：检测中…</div>
+
+<!-- ===== 图片生成 ===== -->
+<div class="wrap" id="pane-img" style="display:none;">
+  <div class="card">
+    <label>上传岗位截图（招聘 App 岗位详情页长截图，自动识别文字并生成招呼语）</label>
+    <div class="upload-zone" id="i-zone" onclick="document.getElementById('i-file').click()">
+      <div class="big">＋</div>
+      <div>点击选择图片</div>
+      <div style="font-size:11px;color:#bbb;margin-top:4px">支持长截图，识别后字段可手动修正</div>
+    </div>
+    <input id="i-file" type="file" accept="image/*" style="display:none">
+    <div id="i-preview"><img id="i-preview-img" alt="预览"></div>
+
+    <div id="i-form" style="display:none">
+      <label>公司名称（识别结果，可修改；留空则不写台账）</label>
+      <input id="i-company" type="text" placeholder="如：XX科技有限公司" autocomplete="off">
+      <label>岗位名称（识别结果，可修改）</label>
+      <input id="i-position" type="text" placeholder="如：Java开发工程师" autocomplete="off">
+      <label>岗位描述（OCR 识别内容，可修改后重新生成）</label>
+      <textarea id="i-req" placeholder="岗位职责、任职要求等正文…"></textarea>
+      <button class="btn green" id="i-btn" onclick="regenFromImg()">生成专属招呼语</button>
+      <details class="ocr-fold">
+        <summary>查看 OCR 识别原文（核对是否有误）</summary>
+        <div class="ocr-text" id="i-ocr"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="result card" id="i-result">
+    <div id="i-score"></div>
+    <div class="anabox" id="i-ana"></div>
+    <div class="style-bar"><span class="lbl">专属招呼语</span><span class="pos" id="i-pos"></span></div>
+    <div class="greet-box" id="i-text"></div>
+    <div class="opbar">
+      <button class="op-prev" onclick="imgNav(-1)">上一条</button>
+      <button class="op-next" onclick="imgNav(1)">换一条</button>
+      <button class="op-copy-g" onclick="copyImg(this)">复制</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var greetList = [];
+var greetIdx = 0;
+var replyList = [];
+var replyIdx = 0;
+
+function switchTab(t) {
+  var g = document.getElementById('tab-greet');
+  var r = document.getElementById('tab-reply');
+  var fu = document.getElementById('tab-fu');
+  var im = document.getElementById('tab-img');
+  var pg = document.getElementById('pane-greet');
+  var pr = document.getElementById('pane-reply');
+  var pf = document.getElementById('pane-fu');
+  var pi = document.getElementById('pane-img');
+  var m = { 'greet': [g, pg], 'reply': [r, pr], 'fu': [fu, pf], 'img': [im, pi] };
+  for (var k in m) {
+    m[k][0].className = (k === t) ? 'on' : '';
+    m[k][1].style.display = (k === t) ? 'block' : 'none';
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showLoading(btn, txt) { btn.disabled = true; btn.textContent = txt; }
+function hideLoading(btn, txt) { btn.disabled = false; btn.textContent = txt; }
+
+function post(url, data, btn, loadingTxt, doneBtn, cb) {
+  showLoading(btn, loadingTxt);
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).then(function (resp) { return resp.json(); }).then(function (res) {
+    hideLoading(btn, doneBtn);
+    if (!res.ok) { alert('生成失败：' + (res.error || '未知错误')); return; }
+    if (cb) cb(res);
+  }).catch(function (e) {
+    hideLoading(btn, doneBtn);
+    alert('无法连接本地服务，请确认电脑上的服务已启动，且手机与电脑在同一 WiFi。\n(' + e + ')');
+  });
+}
+
+/* 渲染岗位内容分析（含软性能力维度） */
+function renderAna(ja) {
+  ja = ja || {};
+  var lines = [];
+  if (ja.job_techs && ja.job_techs.length) lines.push('岗位技术：' + ja.job_techs.join('、'));
+  if (ja.matched && ja.matched.length) lines.push('技能匹配：' + ja.matched.join('、'));
+  if (ja.missed && ja.missed.length) lines.push('可补学：' + ja.missed.join('、'));
+  if (ja.soft_job && ja.soft_job.length) {
+    var softLine = '岗位软性要求：' + ja.soft_job.join('、');
+    if (ja.soft_matched && ja.soft_matched.length) softLine += '（匹配：' + ja.soft_matched.join('、') + '）';
+    if (ja.soft_missed && ja.soft_missed.length) softLine += '（待体现：' + ja.soft_missed.join('、') + '）';
+    lines.push(softLine);
+  }
+  return lines.length ? '<b>岗位内容分析</b>' + lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') : '';
+}
+
+/* ---------- 招呼语 ---------- */
+function doGreet() {
+  var company = document.getElementById('g-company').value.trim();
+  var position = document.getElementById('g-position').value.trim();
+  var req = document.getElementById('g-req').value.trim();
+  if (!position) { alert('请填写岗位名称'); return; }
+  var btn = document.getElementById('g-btn');
+  var url, data;
+  if (company) {
+    url = '/api/generate';
+    data = { company: company, position: position, requirements: req };
+  } else {
+    url = '/api/greet';
+    data = { position: position, requirements: req };
+  }
+  post(url, data, btn, '正在查验公司 + 生成…', '生成专属招呼语', function (res) {
+    greetList = (res.greetings && res.greetings.length) ? res.greetings : [res.greeting];
+    greetIdx = 0;
+    var gs = document.getElementById('g-result');
+    gs.className = 'result card show';
+    // 综合分（仅完整模式有）
+    var sc = document.getElementById('g-score');
+    if (res.score != null) {
+      var color = res.score >= 75 ? '#00c853' : (res.score >= 60 ? '#fb8c00' : '#e53935');
+      sc.innerHTML = '<div class="score-row"><span class="score" style="color:' + color + '">' + res.score +
+        '</span><span class="badge" style="background:' + color + '">' + esc(res.advice) + '</span>' +
+        '<span style="font-size:12px;color:#999;flex:1">' + esc(res.company || '') + '</span></div>' +
+        '<div class="riskbox">硬性风险：' + esc(res.risk_summary || '') + '<br>软性口碑：' + esc(res.reputation_summary || '') +
+        (res.resume ? '<br>简历：' + esc(res.resume) : '') + '</div>';
+    } else {
+      sc.innerHTML = res.resume ? '<div class="riskbox">匹配简历：' + esc(res.resume) + '</div>' : '';
+    }
+    // 岗位分析（含软性能力维度）
+    document.getElementById('g-ana').innerHTML = renderAna(res.job_analysis);
+    renderGreet();
+    window.scrollTo({ top: 400, behavior: 'smooth' });
+  });
+}
+
+function renderGreet() {
+  var cur = greetList[greetIdx % greetList.length];
+  document.getElementById('g-text').textContent = cur;
+  document.getElementById('g-pos').textContent = '风格 ' + ((greetIdx % greetList.length) + 1) + ' / ' + greetList.length;
+}
+function greetNav(d) {
+  greetIdx = ((greetIdx + d) % greetList.length + greetList.length) % greetList.length;
+  renderGreet();
+}
+function copyGreet(btn) {
+  copyText(greetList[greetIdx % greetList.length], btn, '复制');
+}
+
+/* ---------- 回复 ---------- */
+function doReply() {
+  var position = document.getElementById('r-position').value.trim();
+  var msg = document.getElementById('r-msg').value.trim();
+  if (!position) { alert('请填写岗位名称'); return; }
+  if (!msg) { alert('请粘贴对方消息'); return; }
+  var btn = document.getElementById('r-btn');
+  post('/api/reply', { position: position, reply_to: msg, requirements: req }, btn, '正在生成…', '生成针对性回复', function (res) {
+    replyList = (res.replies && res.replies.length) ? res.replies : [res.reply];
+    replyIdx = 0;
+    var rs = document.getElementById('r-result');
+    rs.className = 'result card show';
+    document.getElementById('r-type').textContent = '类型：' + (res.type_label || '通用');
+    // 对方关注点（点名技术/软性能力）展示
+    var focus = [];
+    if (res.asked_techs && res.asked_techs.length) focus.push('点名技术：' + res.asked_techs.join('、'));
+    if (res.asked_soft && res.asked_soft.length) focus.push('软性要求：' + res.asked_soft.join('、'));
+    document.getElementById('r-focus').innerHTML = focus.length
+      ? '<div class="focusline">对方关注：' + focus.map(esc).join('　') + '</div>' : '';
+    renderReply();
+    window.scrollTo({ top: 400, behavior: 'smooth' });
+  });
+}
+
+function renderReply() {
+  var cur = replyList[replyIdx % replyList.length];
+  document.getElementById('r-text').textContent = cur;
+  document.getElementById('r-pos').textContent = '风格 ' + ((replyIdx % replyList.length) + 1) + ' / ' + replyList.length;
+}
+function replyNav(d) {
+  replyIdx = ((replyIdx + d) % replyList.length + replyList.length) % replyList.length;
+  renderReply();
+}
+function copyReply(btn) {
+  copyText(replyList[replyIdx % replyList.length], btn, '复制');
+}
+
+/* ---------- 跟进 ---------- */
+var followupList = [];
+var followupIdx = 0;
+
+function doFollowup() {
+  var position = document.getElementById('fu-position').value.trim();
+  var company = document.getElementById('fu-company').value.trim();
+  var req = document.getElementById('fu-req').value.trim();
+  if (!position) { alert('请填写岗位名称'); return; }
+  var btn = document.getElementById('fu-btn');
+  post('/api/followup', { company: company, position: position, requirements: req }, btn, '正在生成…', '生成礼貌跟进', function (res) {
+    followupList = (res.followups && res.followups.length) ? res.followups : [res.followup];
+    followupIdx = 0;
+    var rs = document.getElementById('fu-result');
+    rs.className = 'result card show';
+    renderFollowup();
+    window.scrollTo({ top: 400, behavior: 'smooth' });
+  });
+}
+
+function renderFollowup() {
+  var cur = followupList[followupIdx % followupList.length];
+  document.getElementById('fu-text').textContent = cur;
+  document.getElementById('fu-pos').textContent = '风格 ' + ((followupIdx % followupList.length) + 1) + ' / ' + followupList.length;
+}
+function followupNav(d) {
+  followupIdx = ((followupIdx + d) % followupList.length + followupList.length) % followupList.length;
+  renderFollowup();
+}
+function copyFollowup(btn) {
+  copyText(followupList[followupIdx % followupList.length], btn, '复制');
+}
+
+/* ---------- 复制（兼容 iOS http 环境） ---------- */
+function copyText(t, btn, def) {
+  var ta = document.createElement('textarea');
+  ta.value = t;
+  ta.style.position = 'fixed';
+  ta.style.top = '-100px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function () { flashCopy(btn, def); }).catch(function () { flashCopy(btn, def, true); });
+    return;
+  }
+  flashCopy(btn, def, !ok);
+}
+function flashCopy(btn, def, fail) {
+  btn.textContent = fail ? '复制失败，请长按手动复制' : '已复制 ✓';
+  setTimeout(function () { btn.textContent = def; }, 1500);
+}
+
+/* ---------- 图片生成 ---------- */
+var imgList = [];
+var imgIdx = 0;
+var imgBase64 = '';
+
+function compressImage(dataURL, maxSide, quality, cb) {
+  var img = new Image();
+  img.onload = function () {
+    var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    cb(canvas.toDataURL('image/jpeg', quality));
+  };
+  img.onerror = function () { cb(dataURL); };
+  img.src = dataURL;
+}
+
+document.getElementById('i-file').addEventListener('change', function (ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    var dataURL = e.target.result;
+    // 压缩到长边 2400px，控制上传体积；长图 OCR 精度仍可保证
+    compressImage(dataURL, 2400, 0.85, function (compressed) {
+      imgBase64 = compressed;
+      var pre = document.getElementById('i-preview');
+      document.getElementById('i-preview-img').src = compressed;
+      pre.style.display = 'block';
+      document.getElementById('i-zone').innerHTML =
+        '<div class="big">＋</div><div>已选择图片，点击可重新选择</div>' +
+        '<div style="font-size:11px;color:#bbb;margin-top:4px">' + esc(file.name || '') + '</div>';
+      doRecognize();
+    });
+  };
+  reader.readAsDataURL(file);
+});
+
+function doRecognize() {
+  var btn = document.getElementById('i-btn');
+  showLoading(btn, '正在识别图片…');
+  fetch('/api/greet_image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image_base64: imgBase64, image_ext: 'jpeg' })
+  }).then(function (resp) { return resp.json(); }).then(function (res) {
+    hideLoading(btn, '生成专属招呼语');
+    if (!res.ok) { alert('识别失败：' + (res.error || '未知错误')); return; }
+    // 填充可编辑字段
+    document.getElementById('i-form').style.display = 'block';
+    document.getElementById('i-company').value = res.company || '';
+    document.getElementById('i-position').value = res.position || '';
+    document.getElementById('i-req').value = res.requirements || '';
+    document.getElementById('i-ocr').textContent = res.ocr_text || '（未识别到文字）';
+    if (res.note) { alert(res.note + '，请手动填写岗位名称后再生成'); }
+    showImgResult(res);
+  }).catch(function (e) {
+    hideLoading(btn, '生成专属招呼语');
+    alert('无法连接本地服务，请确认电脑上的服务已启动，且手机与电脑在同一 WiFi。\n(' + e + ')');
+  });
+}
+
+function showImgResult(res) {
+  imgList = (res.greetings && res.greetings.length) ? res.greetings : [res.greeting];
+  imgIdx = 0;
+  var rs = document.getElementById('i-result');
+  rs.className = 'result card show';
+  var sc = document.getElementById('i-score');
+  if (res.score != null) {
+    var color = res.score >= 75 ? '#00c853' : (res.score >= 60 ? '#fb8c00' : '#e53935');
+    sc.innerHTML = '<div class="score-row"><span class="score" style="color:' + color + '">' + res.score +
+      '</span><span class="badge" style="background:' + color + '">' + esc(res.advice) + '</span>' +
+      '<span style="font-size:12px;color:#999;flex:1">' + esc(res.company || '') + '</span></div>' +
+      '<div class="riskbox">硬性风险：' + esc(res.risk_summary || '') + '<br>软性口碑：' + esc(res.reputation_summary || '') + '</div>';
+  } else {
+    sc.innerHTML = res.resume ? '<div class="riskbox">匹配简历：' + esc(res.resume) + '</div>' : '';
+  }
+  var ja = res.job_analysis || {};
+  document.getElementById('i-ana').innerHTML = renderAna(ja);
+  renderImg();
+  window.scrollTo({ top: 400, behavior: 'smooth' });
+}
+
+function renderImg() {
+  var cur = imgList[imgIdx % imgList.length];
+  document.getElementById('i-text').textContent = cur;
+  document.getElementById('i-pos').textContent = '风格 ' + ((imgIdx % imgList.length) + 1) + ' / ' + imgList.length;
+}
+function imgNav(d) {
+  imgIdx = ((imgIdx + d) % imgList.length + imgList.length) % imgList.length;
+  renderImg();
+}
+function copyImg(btn) {
+  copyText(imgList[imgIdx % imgList.length], btn, '复制');
+}
+
+/* 用修改后的字段重新生成（有公司→完整模式查台账；无公司→轻量模式） */
+function regenFromImg() {
+  var position = document.getElementById('i-position').value.trim();
+  var company = document.getElementById('i-company').value.trim();
+  var req = document.getElementById('i-req').value.trim();
+  if (!position) { alert('请填写岗位名称'); return; }
+  var btn = document.getElementById('i-btn');
+  var url = company ? '/api/generate' : '/api/greet';
+  var data = company
+    ? { company: company, position: position, requirements: req }
+    : { position: position, requirements: req };
+  post(url, data, btn, '正在查验公司 + 生成…', '生成专属招呼语', showImgResult);
+}
+
+/* ---------- 状态检测 ---------- */
+function loadStatus() {
+  fetch('/status').then(function (r) { return r.json(); }).then(function (d) {
+    if (d.ok) {
+      var host = location.hostname || (d.ips && d.ips[0]) || '本机';
+      var url = location.protocol + '//' + location.host;
+      document.getElementById('netinfo').textContent = '已连接本机服务：' + url;
+      document.getElementById('foot').textContent = '提示：手机与电脑需在同一 WiFi；可把本页添加到主屏幕，像 App 一样使用。';
+    }
+  }).catch(function () {
+    document.getElementById('netinfo').textContent = '未检测到本机服务（请先在电脑上启动服务）';
+  });
+}
+loadStatus();
+</script>
+</body>
+</html>

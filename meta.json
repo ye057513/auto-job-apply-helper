@@ -1,0 +1,16 @@
+{
+  "name": "job-application-assistant",
+  "display_name": "求职投递助手",
+  "version": "1.0.0",
+  "description": "投递前查验目标公司风险（失信/经营异常/员工口碑），给出投递建议，并根据简历与岗位生成定制打招呼语，维护投递台账。",
+  "triggers": [
+    "投递",
+    "打招呼",
+    "查公司",
+    "公司风险",
+    "投递建议",
+    "offer"
+  ],
+  "author": "左惠君",
+  "created": "2026-08-16"
+}
