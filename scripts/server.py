@@ -1608,7 +1608,7 @@ def process_reply(company, position, reply_to, requirements=""):
     resume_info = extract_resume_info(resume_path) if resume_path else {}
 
     chat_type = classify_reply(reply_to)
-        # LLM 优先生成，无 Key/失败时降级本地模板
+    # LLM 优先生成，无 Key/失败时降级本地模板
     replies = llm_reply_candidates(reply_to, position, requirements, resume_info, chat_type)
     if not replies:
         replies = build_reply_candidates(reply_to, position, resume_info, chat_type)
@@ -2021,6 +2021,7 @@ class Handler(BaseHTTPRequestHandler):
             company = (data.get("company") or "").strip()
             position = (data.get("position") or "").strip()
             reply_to = (data.get("reply_to") or "").strip()
+            requirements = (data.get("requirements") or "").strip()
             if not position or not reply_to:
                 self._send(400, {"ok": False, "error": "缺少岗位名或对方消息"})
                 return
