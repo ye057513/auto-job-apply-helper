@@ -871,7 +871,7 @@ def llm_generate_greetings(position, requirements, resume_info):
             "你是一名求职顾问，为应届生撰写发给招聘方 HR 的求职招呼语。要求："
             "1) 基于岗位描述和简历真实信息突出匹配点，自然口语化，像真人主动打招呼，"
             "严禁固定模板腔（不要每句都以'您好我是XX专业XX届应届生'开头，要变化句式与角度）；"
-            "2) 一次只输出 3 条风格各异、互不相同的招呼语，每条 50~90 字；"
+            "2) 一次只输出 3 条风格各异、互不相同的招呼语，每条 50~90 字；严禁某一条超过 100 字；"
             "3) 严禁编造（最高优先级）：所有具体事实——项目名称、奖项名称、数字、职务头衔、"
             "技术框架的使用细节、时间地点——必须以简历信息为唯一依据，简历中没有的一律不得出现；"
             "不确定就写笼统表述（如'做过相关项目''获过竞赛奖项'），绝不虚构任何细节；"
@@ -1382,7 +1382,7 @@ REPLY_RULES = [
     ("self_intro", ["自我介绍", "介绍下自己", "说说自己", "了解你", "简单介绍", "介绍一下", "介绍你的情况", "简单说下你", "认识一下"]),
     ("salary", ["薪资", "工资", "薪酬", "待遇", "期望薪资", "月薪", "薪水", "多少钱", "期望多少", "要多少"]),
     ("onboard", ["到岗", "入职时间", "什么时候能上班", "何时能到岗", "什么时候可以上班", "多久能入职", "什么时候入职", "何时入职"]),
-    ("skill", ["会什么", "技术栈", "哪些技术", "会哪些", "掌握哪些", "用什么语言", "会不会", "懂什么", "技术怎么样"]),
+    ("skill", ["会什么", "技术栈", "哪些技术", "会哪些", "掌握哪些", "用什么语言", "会不会", "懂什么", "技术怎么样", "有...经验", "有经验吗", "经验", "能力", "技术能力", "技术栈怎么样"]),
     ("interview", ["面试", "约个时间", "线下面", "面谈", "约时间", "方便聊聊"]),
 ]
 
@@ -1471,7 +1471,8 @@ def llm_reply_candidates(reply_to, position, requirements, resume_info, chat_typ
             f"- 技能：{skills_str}\n"
             f"- 项目：{projects_str}\n"
             f"- 亮点：{hl_str}\n"
-            f"- 软性能力证据：{soft_str}\n"
+            f"- 软性能力证据：{soft_str}\n\n"
+            f"岗位核心要求（从JD提炼）：{jd_text[:200]}"
         )
         if batch_hint:
             user_msg = batch_hint + "\n" + user_msg
@@ -1576,15 +1577,19 @@ def build_reply_candidates(reply_to, position, resume_info, chat_type):
             f"好的，收到。我是{name}，{major}专业应届生，求职{position}，掌握{skill_str}，随时可以进一步沟通。",
             f"谢谢您的消息！我这边情况是：{major}专业应届生，熟悉{skill_str}，做过{proj_str}，有需要可以随时问我。",
             f"了解，我随时在线，关于我的情况或岗位相关问题都可以直接问我。",
+            f"您好，我是{name}，{year}届{major}专业应届生，求职{position}，有{skill_str}的实战经验，做过{proj_str}等项目，期待与您进一步沟通。",
         ],
     }
 
     cands = list(base.get(chat_type, base["generic"]))
     if dt_str and chat_type == "self_intro":
         cands.append(f"您好，我是{name}，{major}专业应届生。做过{proj_str}，其中{dt_str}，对{position}方向很有热情，希望有机会深入沟通。")
-    cands.extend(_pointed())
+    # 点名专项回复：针对对方消息里点名的技术词/软性词生成回应，追加到候选末尾
+    pointed = _pointed()
+    if pointed:
+        cands.extend(pointed)
     random.shuffle(cands)
-    return cands
+    return cands[:4]
 
 
 def build_reply(reply_to, position, resume_info, chat_type):
