@@ -536,7 +536,16 @@ def extract_jd_snippets(requirements):
             sents.append(s)
     duty_sents, req_sents, soft_sents = [], [], []
     soft_trigger = [k for _, kws in SOFT_KEYWORDS for k in kws]
+    # 薪资/福利类噪声：如 "100-120元/天"、"8-13K"、"月薪15K" 等，不应被当作职责/要求引用
+    _SALARY_PATTERNS = re.compile(
+        r"(\d{1,3}\s*[-~～至]\s*\d{1,3}\s*(?:元/天|元/月|元/时|元/小时|K|k|万/年|W|w))"
+        r"|(\d{1,3}\s*K)"
+        r"|月薪|薪资|工资|待遇|报酬|补贴",
+        re.I
+    )
     for s in sents:
+        if _SALARY_PATTERNS.search(s):
+            continue
         has_duty = any(w in s for w in DUTY_KEYWORDS)
         has_req = any(w in s for w in REQ_KEYWORDS + TECH_KEYWORDS)
         has_soft = any(k in s for k in soft_trigger)
@@ -1273,21 +1282,26 @@ def build_greeting_candidates(position, resume_info, requirements=""):
         ]
 
     # ---- JD 原文具体引用池：直接点名岗位职责/要求/软性要求原文，杜绝空泛套话 ----
-    # 公司介绍类句子（成立时间/注册资本/业务介绍等）不是岗位匹配点，严禁引用照抄
-    def _is_company_intro(s):
+    # 公司介绍类句子（成立时间/注册资本/业务介绍等）和薪资类噪声，不是岗位匹配点，严禁引用照抄
+    def _is_nonsensical_for_citation(s):
         return any(w in s for w in ("成立于", "注册资本", "从事", "经营范围", "公司简介",
-                                    "创立", "主营", "业务范围", "坐落", "位于", "集团旗下"))
+                                    "创立", "主营", "业务范围", "坐落", "位于", "集团旗下")) \
+            or re.search(
+                r"(\d{1,3}\s*[-~～至]\s*\d{1,3}\s*(?:元/天|元/月|元/时|元/小时|K|k|万/年|W|w))"
+                r"|(\d{1,3}\s*K)|月薪|薪资|工资|待遇|报酬",
+                s, re.I
+            )
     duty_detail_pool = []
     if an.get("duty_sents"):
         for s in an["duty_sents"][:2]:
-            if _is_company_intro(s):
+            if _is_nonsensical_for_citation(s):
                 continue
             duty_detail_pool.append(f"您岗位职责里写的'{s}'，这类活我在项目里做过类似的")
             duty_detail_pool.append(f"看到岗位职责明确写'{s}'，跟我做过的实践对得上")
     req_detail_pool = []
     if an.get("req_sents"):
         for s in an["req_sents"][:2]:
-            if _is_company_intro(s):
+            if _is_nonsensical_for_citation(s):
                 continue
             s2 = s[2:] if s.startswith("要求") else s
             req_detail_pool.append(f"您要求'{s2}'，这个我能满足")
@@ -1295,7 +1309,7 @@ def build_greeting_candidates(position, resume_info, requirements=""):
     soft_detail_pool = []
     if an.get("soft_sents"):
         for s in an["soft_sents"][:2]:
-            if _is_company_intro(s):
+            if _is_nonsensical_for_citation(s):
                 continue
             soft_detail_pool.append(f"您特别提到'{s}'，这一点我确实有准备")
 
