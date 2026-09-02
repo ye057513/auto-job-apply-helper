@@ -1090,7 +1090,7 @@ def build_followup_candidates(company, position, requirements, resume_info):
             jd_hint = "，恰好在%s方面有积累" % "、".join(an["matched"][:2])
     return [
         f"您好，跟进一下之前在{comp}投递的{pos}岗位，我仍对这个机会很感兴趣。若您方便，希望能了解一下目前是否还有沟通的机会，打扰了。",
-        f"老师您好，之前给贵司投递过{pos}岗位{jd_hint}。理解您比较忙，不急着回复；如果后续需要补充材料，随时告诉我，谢谢您。",
+        f"您好，之前给贵司投递过{pos}岗位{jd_hint}。理解您比较忙，不急着回复；如果后续需要补充材料，随时告诉我，谢谢您。",
         f"您好，跟进一下之前投递的{pos}岗位。我仍然非常感兴趣，也做好了随时配合的准备。您不方便的话直接忽略就好，祝工作顺利。",
         f"您好，之前向{comp}投递了{pos}岗位。如果这个岗位后续有进展，希望有机会进一步沟通；若已暂不合适也没关系，感谢您的时间。",
     ]
@@ -1189,7 +1189,7 @@ def build_greeting_candidates(position, resume_info, requirements=""):
     # ---- 段落词库：每类段落多个措辞变体，松散的差异化自然表达 ----
     open_pool = [
         f"您好，我是{name}，{major}专业{year}届应届生",
-        f"老师您好，我是{name}，{year}届应届生，学的是{major}",
+        f"您好，我是{name}，{major}专业{year}届应届生",
         f"您好，我是{name}，{major}专业{year}届毕业生，向您自荐{position}",
         f"我是{name}，{year}届应届生，专业{major}",
     ]
