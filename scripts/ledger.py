@@ -12,7 +12,8 @@ try:
     import openpyxl
 except ImportError:
     print("缺少 openpyxl，正在安装...")
-    os.system(f"{sys.executable} -m pip install openpyxl -q")
+    import shlex
+    os.system(shlex.join([sys.executable, "-m", "pip", "install", "openpyxl", "-q"]))
     import openpyxl
 
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
